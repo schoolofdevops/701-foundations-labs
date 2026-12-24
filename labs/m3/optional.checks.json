@@ -1,0 +1,24 @@
+{
+  "checks": [
+    {
+      "id": "mask-off-leaks",
+      "describe": "With the mask on the output matches the reference and no earlier output moves; with it off the difference is of order 1 and position 0 moves when token 3 changes",
+      "run": "uv run --project labs python labs/m3/leak.py",
+      "assert": {
+        "matches": "\\bon +[0-9.]+e-(0[5-9]|1[0-9]) +0\\.00e\\+00[\\s\\S]*\\boff +[0-9.]+e[+-]0[01] +[0-9.]+e-0[01]"
+      },
+      "weight": 2,
+      "hint": "Needs the four finished attention functions. If the 'on' row is not tiny, fix the core path first. The 'off' row must be large: that is the leak."
+    },
+    {
+      "id": "optional-block-tests",
+      "describe": "Your rms_norm and feed_forward in m3/optional_block.py match the supplied ones, and the block with them gives the same output (float32 rtol and atol 1e-5)",
+      "run": "uv run --project labs pytest labs/tests/test_m3_optional_block.py -q",
+      "assert": {
+        "contains": "4 passed"
+      },
+      "weight": 2,
+      "hint": "NotImplementedError names the empty function. For rms_norm: mean of the squares along the last axis with keepdim, add eps, square root, divide, then multiply by weight. For feed_forward: relu(x @ w_up) @ w_down."
+    }
+  ]
+}

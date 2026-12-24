@@ -1,0 +1,44 @@
+{
+  "checks": [
+    {
+      "id": "supplied-tests",
+      "describe": "The supplied projections, the position function and the block's dimensions pass their five tests",
+      "run": "uv run --project labs pytest labs/tests/test_m3_supplied.py -q",
+      "assert": { "contains": "5 passed" },
+      "weight": 1,
+      "hint": "A failure names the check: dimensions (1, 2, 5, 4), rotary keeps vector length, scores depend on the gap, start continues the positions. These files are supplied; if one fails, restore inferlab/attention.py project_qkv and apply_rotary from labs/m3/solution/attention.py."
+    },
+    {
+      "id": "attention-tests",
+      "describe": "The four functions in inferlab/attention.py pass seven tests: scores, mask, weights, weighted sum, the reference at lengths 1, 2, 3, 5, 8, 16, 33 (float32, rtol and atol 1e-5), causality, and the block (float32 rtol 1e-5, atol 1e-5)",
+      "run": "uv run --project labs pytest labs/tests/test_m3_attention.py -q",
+      "assert": { "contains": "7 passed" },
+      "weight": 4,
+      "hint": "NotImplementedError names the function still empty. 'length N' names the first sequence length that differs from the reference. 'causality' means the mask lets the future through, or is applied after softmax."
+    },
+    {
+      "id": "worked-example-output",
+      "describe": "The worked example (three tokens, head dimension 4) gives the attention weights 0.0900, 0.6652, 0.2447 in the last row and a last output row of 0.1801, 2.6610, 0.9789, 0.4895",
+      "run": "uv run --project labs python labs/m3/example.py",
+      "assert": { "matches": "0\\.0900, 0\\.6652, 0\\.2447[\\s\\S]*0\\.1801, 2\\.6610, 0\\.9789, 0\\.4895" },
+      "weight": 2,
+      "hint": "Run labs/m3/example.py and read the first line that says 'not written yet'. The scores should be divided by 2 (the square root of 4); the masked entries must be -inf before softmax."
+    },
+    {
+      "id": "matches-reference-at-every-length",
+      "describe": "The comparison script reports a match with PyTorch's reference at seven sequence lengths",
+      "run": "uv run --project labs python labs/m3/compare.py",
+      "assert": { "contains": "MATCH at every length" },
+      "weight": 3,
+      "hint": "Rows marked NO name the lengths that differ. A difference of order 1 is a missing or late mask; a difference of order 0.1 is a wrong divisor."
+    },
+    {
+      "id": "block-with-your-attention",
+      "describe": "The supplied block gives the same output with your attention as with the reference, and keeps its dimensions (1, 5, 8)",
+      "run": "uv run --project labs python labs/m3/block_demo.py",
+      "assert": { "matches": "after residual 2 +\\(1, 5, 8\\)[\\s\\S]*BLOCK MATCH" },
+      "weight": 2,
+      "hint": "BLOCK MISMATCH means your attention differs from the reference inside the block; run labs/m3/compare.py first."
+    }
+  ]
+}

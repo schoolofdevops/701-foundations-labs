@@ -1,0 +1,20 @@
+{
+  "checks": [
+    {
+      "id": "rotary-by-hand",
+      "describe": "The hand-worked rotation of [1, 0] at position 1 is [0.5403, 0.8415], the supplied apply_rotary agrees, and the score at a gap of 1 is the same at two places in the text",
+      "run": "uv run --project labs python labs/m3/rope_by_hand.py",
+      "assert": { "matches": "position 1: angle 1 rad -> \\[0\\.5403, 0\\.8415\\][\\s\\S]*query at 1, key at 0, gap 1: 0\\.5403[\\s\\S]*query at 3, key at 2, gap 1: 0\\.5403[\\s\\S]*tensor\\(\\[\\[1\\.0000, 0\\.0000\\],\\s*\\[0\\.5403, 0\\.8415\\]\\]\\)" },
+      "weight": 2,
+      "hint": "Compare the hand-worked line with the supplied apply_rotary output at the bottom. They must agree to four decimals."
+    },
+    {
+      "id": "pre-norm-keeps-gradient-balanced",
+      "describe": "In a stack of 16 blocks with fixed random weights, the gradient at the last block is at least three times the gradient at the first for post-norm, and not larger than at the first for pre-norm",
+      "run": "uv run --project labs python labs/m3/norm_placement.py",
+      "assert": { "matches": "post-norm .*ratio last/first: (?:[3-9]|[1-9][0-9]+)\\.[\\s\\S]*pre-norm .*ratio last/first: 0\\." },
+      "weight": 2,
+      "hint": "Read the ratio at the end of each line. Direction only: random weights, one seed, no training."
+    }
+  ]
+}
