@@ -19,7 +19,7 @@
     {
       "id": "package-tests",
       "describe": "The package tests pass: classifier answers add up to one, the same input gives the same answer, the model pin lives in one module",
-      "run": "uv run --project labs pytest -q labs/tests",
+      "run": "uv run --project labs pytest -q labs/tests/test_classifier.py labs/tests/test_models.py",
       "assert": { "matches": "^[0-9]+ passed" },
       "weight": 1,
       "hint": "Run uv run pytest -q from the labs folder and read the first failing test."

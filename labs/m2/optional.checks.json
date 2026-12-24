@@ -1,0 +1,28 @@
+{
+  "checks": [
+    {
+      "id": "dtype-bytes",
+      "describe": "The same five numbers take 20 bytes at float32 and 10 bytes at float16 and bfloat16",
+      "run": "uv run --project labs python labs/m2/dtypes.py",
+      "assert": { "matches": "float32 +20 [\\s\\S]*float16 +10 [\\s\\S]*bfloat16 +10 " },
+      "weight": 1,
+      "hint": "Read the bytes column: element count times bytes per element (4 and 2)."
+    },
+    {
+      "id": "dtype-overflow",
+      "describe": "float16 turns 70000.0 into inf while bfloat16 keeps a finite value",
+      "run": "uv run --project labs python labs/m2/dtypes.py",
+      "assert": { "contains": "inf]" },
+      "weight": 1,
+      "hint": "float16 tops out at 65504. If no inf appears, the script input was changed."
+    },
+    {
+      "id": "temperature-moves-probabilities",
+      "describe": "A temperature of 0.5 makes the largest probability bigger than at 1.0, and 2.0 makes it smaller",
+      "run": "uv run --project labs python labs/m2/temperature.py",
+      "assert": { "matches": "T=0.5 .*largest: 0.8401[\\s\\S]*T=1.0 .*largest: 0.5637[\\s\\S]*T=2.0 .*largest: 0.369" },
+      "weight": 2,
+      "hint": "Requires the finished softmax in inferlab/tinymodel.py. Compare the three 'largest' values."
+    }
+  ]
+}

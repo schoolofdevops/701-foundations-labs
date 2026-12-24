@@ -1,0 +1,28 @@
+{
+  "checks": [
+    {
+      "id": "worksheet-matches",
+      "describe": "The filled worksheet agrees with an independent calculation: logits, exponentials, probabilities, greedy id, drawn id for u = 0.7, bytes (tolerance 1e-3 on sums, 5e-4 on probabilities)",
+      "run": "uv run --project labs pytest labs/tests/test_m2_worksheet.py -q",
+      "assert": { "contains": "6 passed" },
+      "weight": 3,
+      "hint": "The failing test names the field. 'still empty' means a null is left in labs/m2/worksheet.json. A mismatch on probabilities usually means the exponentials were divided by the wrong sum; recompute the sum of the five exponentials."
+    },
+    {
+      "id": "tinymodel-tests",
+      "describe": "inferlab/tinymodel.py passes its seven tests: dimensions, last-position selection, logits, softmax, greedy, draw, gradients off (float32 rtol 1e-5, atol 1e-6)",
+      "run": "uv run --project labs pytest labs/tests/test_m2_tinymodel.py -q",
+      "assert": { "contains": "7 passed" },
+      "weight": 4,
+      "hint": "NotImplementedError means a function is still a stub. A dimensions assertion names the expected dimensions. 'run the pass under torch.inference_mode()' means forward() still tracks gradients."
+    },
+    {
+      "id": "forward-pass-result",
+      "describe": "The forward pass on ids [0, 2, 4] with u = 0.7 gives greedy id 1 and drawn id 2",
+      "run": "uv run --project labs python -c \"from inferlab import tinymodel as tm; p, g, d = tm.forward([0, 2, 4], u=0.7); print('greedy', g, 'drawn', d)\"",
+      "assert": { "contains": "greedy 1 drawn 2" },
+      "weight": 2,
+      "hint": "Print the probabilities with tm.forward([0, 2, 4])[0]. Greedy is the index of the largest; the draw walks the running total until it passes 0.7."
+    }
+  ]
+}
