@@ -1,0 +1,28 @@
+{
+  "checks": [
+    {
+      "id": "timing-script-invariants",
+      "describe": "The timing script runs both requests and what must hold on any machine does hold (no timing threshold)",
+      "run": "uv run --project labs python labs/m1/time_requests.py --new-tokens 8 --repeats 1 --check",
+      "assert": { "contains": "timing checks ok" },
+      "weight": 2,
+      "hint": "An AssertionError names the invariant that broke: the classifier row has equal times, the generator's first content comes before its end, and its output length equals --new-tokens. Run the script by hand and read the table."
+    },
+    {
+      "id": "output-length-honoured",
+      "describe": "The generator row reports exactly the output length that was asked for",
+      "run": "uv run --project labs python labs/m1/time_requests.py --new-tokens 8 --repeats 1 --json",
+      "assert": { "matches": "\"request\": \"generator\", \"prompt_tokens\": [0-9]+, \"new_tokens\": 8," },
+      "weight": 1,
+      "hint": "The JSON row for the generator must show new_tokens 8. If it shows fewer, the model stopped early; check that min_new_tokens is set in inferlab/generator.py."
+    },
+    {
+      "id": "package-tests",
+      "describe": "The package tests pass: classifier answers add up to one, the same input gives the same answer, the model pin lives in one module",
+      "run": "uv run --project labs pytest -q labs/tests",
+      "assert": { "matches": "^[0-9]+ passed" },
+      "weight": 1,
+      "hint": "Run uv run pytest -q from the labs folder and read the first failing test."
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "checks": [
+    {
+      "id": "readiness-passes",
+      "describe": "The readiness check runs the classifier once and the text generator once and prints its pass line",
+      "run": "uv run --project labs python -m inferlab.ready",
+      "assert": { "contains": "READY: the classifier and the text generator both ran." },
+      "weight": 3,
+      "hint": "Read the lines above the last one: a [FAIL] line names the step (machine, classifier or generator). A generator failure on first run is usually the model download (network) or too little free memory; see Troubleshooting on the Environment page."
+    }
+  ]
+}
