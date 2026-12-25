@@ -1,0 +1,74 @@
+{
+  "checks": [
+    {
+      "id": "supplied-tests",
+      "describe": "The three configuration files are downloaded, pinned and readable, and the head-dimension helper works",
+      "run": "uv run --project labs pytest labs/tests/test_m6_supplied.py -q",
+      "assert": {
+        "contains": "3 passed"
+      },
+      "weight": 1,
+      "hint": "A 'download:' failure means the three config.json files are not in the cache: run labs/tools/fetch_configs.py once with a network."
+    },
+    {
+      "id": "variants-tests",
+      "describe": "Your five functions agree with the bytes and weights a real library holds for tiny random models (dense cache, experts, latent cache and expanded keys, recurrent state at two lengths)",
+      "run": "uv run --project labs pytest labs/tests/test_m6_variants.py -q",
+      "assert": {
+        "contains": "5 passed"
+      },
+      "weight": 6,
+      "hint": "NotImplementedError names the function still empty. 'dense:', 'experts:', 'latent:', 'expanded:' and 'state:' name the failing check; the message never prints the expected number."
+    },
+    {
+      "id": "dense-table",
+      "describe": "The dense formula gives 131,072 bytes per token for the baseline, a wrong-looking 1,748,992 for the latent-attention file (derived head dimension 56) and no answer for the recurrent file",
+      "run": "uv run --project labs python labs/m6/dense_table.py",
+      "assert": {
+        "matches": "mistral +bfloat16 +32 +8 +128 +131,072[\\s\\S]*deepseek +bfloat16 +61 +128 +56 +1,748,992[\\s\\S]*none: no kv heads"
+      },
+      "weight": 2,
+      "hint": "'not written yet' means dense_kv_bytes_per_token is empty. A different baseline figure means kv heads, layers or head dimension are read from the wrong field."
+    },
+    {
+      "id": "experts",
+      "describe": "Resident expert weights are 656,463,101,952 numbers and active ones 22,988,980,224, which is 3.5% of resident",
+      "run": "uv run --project labs python labs/m6/moe.py",
+      "assert": {
+        "matches": "resident: 656,463,101,952[\\s\\S]*active: +22,988,980,224[\\s\\S]*active is 3.5% of resident"
+      },
+      "weight": 3,
+      "hint": "One expert is 3 x hidden_size x moe_intermediate_size numbers; only layers after first_k_dense_replace have experts; active = chosen routed + shared."
+    },
+    {
+      "id": "latent",
+      "describe": "Compressed 576 numbers per token per layer (70,272 bytes over 61 layers at 2 bytes), expanded 40,960",
+      "run": "uv run --project labs python labs/m6/latent.py",
+      "assert": {
+        "matches": "compressed: 576 numbers per token per layer -> 70,272 bytes[\\s\\S]*expanded: +40,960 numbers"
+      },
+      "weight": 3,
+      "hint": "Compressed is kv_lora_rank + qk_rope_head_dim with no factor of two; expanded is heads x (nope + rope) + heads x v_head_dim."
+    },
+    {
+      "id": "state-constant",
+      "describe": "The recurrent state is 2,949,120 bytes at 10, 1,000 and 100,000 tokens, equal to the small model's cache at 240 tokens",
+      "run": "uv run --project labs python labs/m6/state.py",
+      "assert": {
+        "matches": "10 tokens: 2,949,120 bytes[\\s\\S]*1,000 tokens: 2,949,120 bytes[\\s\\S]*100,000 tokens: 2,949,120 bytes[\\s\\S]*after 240 tokens"
+      },
+      "weight": 3,
+      "hint": "Per layer it is intermediate_size x (state_size + conv_kernel), over num_hidden_layers, at 4 bytes per number."
+    },
+    {
+      "id": "limits",
+      "describe": "No file names a head_dim, and the script lists what no configuration states",
+      "run": "uv run --project labs python labs/m6/limits.py",
+      "assert": {
+        "matches": "head_dim +no +no +no +no[\\s\\S]*total parameter count"
+      },
+      "weight": 1,
+      "hint": "The table is computed from the files; a 'yes' in the head_dim row means a different config file was loaded."
+    }
+  ]
+}

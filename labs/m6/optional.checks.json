@@ -1,0 +1,24 @@
+{
+  "checks": [
+    {
+      "id": "window-tests",
+      "describe": "windowed_kv_bytes is bounded by the window and equals the dense figure below it",
+      "run": "uv run --project labs pytest labs/tests/test_m6_optional.py -q",
+      "assert": {
+        "contains": "1 passed"
+      },
+      "weight": 1,
+      "hint": "At most sliding_window positions are kept; below the window the figure equals the dense one."
+    },
+    {
+      "id": "window-bytes",
+      "describe": "At 20,000 tokens the bounded figure is 536,870,912 bytes against 2,621,440,000 if all are kept; the tiny library cache stops growing at 7 positions",
+      "run": "uv run --project labs python labs/m6/window.py",
+      "assert": {
+        "matches": "20,000 tokens: if old keys are discarded +536,870,912 bytes; if all are kept 2,621,440,000 bytes[\\s\\S]*40 tokens processed: the library cache stores 7 positions"
+      },
+      "weight": 1,
+      "hint": "The library figure is for the pinned transformers version; a different version may keep a different count."
+    }
+  ]
+}
