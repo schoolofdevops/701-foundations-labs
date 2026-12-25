@@ -1,0 +1,24 @@
+{
+  "checks": [
+    {
+      "id": "break-position",
+      "describe": "Starting each new token at position 0 makes the logits disagree from the first decode step; the correct start never disagrees",
+      "run": "uv run --project labs python labs/m5/break_position.py",
+      "assert": {
+        "matches": "correct start: first decode step that disagrees: None[\\s\\S]*start at 0 +: first decode step that disagrees: 1"
+      },
+      "weight": 1,
+      "hint": "Both lines come from the same loop; only rotary_start differs."
+    },
+    {
+      "id": "growth-positions",
+      "describe": "Without the cache 64 new tokens run 2400 positions; with the cache they run 69 (the output also shows the time of this run, which is not checked)",
+      "run": "uv run --project labs python labs/m5/growth.py",
+      "assert": {
+        "matches": "64 +\\d+ +\\d+ +2400 +69"
+      },
+      "weight": 1,
+      "hint": "The position counts are exact; the milliseconds depend on the machine and are not checked."
+    }
+  ]
+}

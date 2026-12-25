@@ -1,0 +1,74 @@
+{
+  "checks": [
+    {
+      "id": "supplied-tests",
+      "describe": "The supplied cache holder and attention over stored keys pass their three tests before you write anything",
+      "run": "uv run --project labs pytest labs/tests/test_m5_supplied.py -q",
+      "assert": {
+        "contains": "3 passed"
+      },
+      "weight": 1,
+      "hint": "These parts are supplied. A failure names the check (holder, attention, sharing). Restore inferlab/kvcache.py from labs/m5/solution if you edited the supplied part."
+    },
+    {
+      "id": "cache-tests",
+      "describe": "Your append and offset_mask work, and the cached model matches the uncached one within absolute 1e-5 and relative 1e-4 after prefill and at every decode step",
+      "run": "uv run --project labs pytest labs/tests/test_m5_cache.py -q",
+      "assert": {
+        "contains": "7 passed"
+      },
+      "weight": 5,
+      "hint": "NotImplementedError names the function still empty. 'append:' and 'mask:' name the failing case; 'prefill:' and 'decode step N:' give the first pass whose logits drift and by how much. These tests also need your attention (module 3) and your loop (module 4): run sh m3/restore.sh or sh m4/restore.sh if those fail."
+    },
+    {
+      "id": "memory-tests",
+      "describe": "Your kv_bytes_per_token equals the bytes a real cache stores, for several configurations, and drops in proportion when kv heads are shared",
+      "run": "uv run --project labs pytest labs/tests/test_m5_memory.py -q",
+      "assert": {
+        "contains": "3 passed"
+      },
+      "weight": 3,
+      "hint": "'bytes:' names the configuration that gave a wrong figure. Count what is stored per token in one layer first, then multiply by every layer, then by bytes per number."
+    },
+    {
+      "id": "pass-positions",
+      "describe": "Without a cache the passes run 6, 7, 8 and 9 positions (30); with the cache they run 6, 1, 1 and 1 (9), and both choose the same tokens",
+      "run": "uv run --project labs python labs/m5/passes.py",
+      "assert": {
+        "matches": "6 \\+ 7 \\+ 8 \\+ 9 = 30[\\s\\S]*6 \\+ 1 \\+ 1 \\+ 1 = 9[\\s\\S]*same tokens chosen: True"
+      },
+      "weight": 2,
+      "hint": "'not written yet' names an empty function. A cached line that reads 6 + 7 + 8 + 9 means the model function ran the whole list again. 'same tokens chosen: False' means the cached logits differ: run the cache tests."
+    },
+    {
+      "id": "logits-match",
+      "describe": "The cached loop agrees with the uncached model at prefill and at all four decode steps, within the stated tolerance",
+      "run": "uv run --project labs python labs/m5/compare.py",
+      "assert": {
+        "contains": "all 5 passes agree with the uncached model: True"
+      },
+      "weight": 4,
+      "hint": "Read the first line that says 'within tolerance: False'. Prefill false points at the mask; false from decode 1 points at the position of the new token or at append."
+    },
+    {
+      "id": "bytes-tiny",
+      "describe": "Your bytes-per-token figure times the tokens held equals the bytes the tiny model's cache stores",
+      "run": "uv run --project labs python labs/m5/bytes_tiny.py",
+      "assert": {
+        "contains": "formula x tokens equals what is stored: True"
+      },
+      "weight": 2,
+      "hint": "Compare the 'your formula' line with the 'stored now' line: they must give the same bytes per token."
+    },
+    {
+      "id": "real-cache",
+      "describe": "The real model's cache after a short prompt and three decode steps holds exactly the bytes your formula predicts from its configuration",
+      "run": "uv run --project labs python labs/m5/real_cache.py",
+      "assert": {
+        "matches": "formula equals what is stored: True[\\s\\S]*REAL CACHE DONE"
+      },
+      "weight": 3,
+      "hint": "The model loads in float32 and can take minutes on a machine with little free memory. 'not written yet' or a NotImplementedError means kv_bytes_per_token is empty. 'False' means a term is missing: check kv heads, not query heads."
+    }
+  ]
+}
