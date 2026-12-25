@@ -1,0 +1,94 @@
+{
+  "checks": [
+    {
+      "id": "supplied-tests",
+      "describe": "The supplied tiny model, text buffer and temperature pass their four tests before you write anything",
+      "run": "uv run --project labs pytest labs/tests/test_m4_supplied.py -q",
+      "assert": {
+        "contains": "4 passed"
+      },
+      "weight": 1,
+      "hint": "These files are supplied. A failure names the check: one score per word and repeatable, the buffer holding back half a character, temperature keeping the order. Restore inferlab/tinylm.py, textbuffer.py or sampling.py probabilities from labs/m4/solution if you edited them."
+    },
+    {
+      "id": "loop-tests",
+      "describe": "Your generate in inferlab/loop.py passes seven tests: stop at once on an end-of-sequence id, after several tokens, on either id, at the token limit, whole sequence on every pass, prompt unchanged, and greedy against an independent argmax",
+      "run": "uv run --project labs pytest labs/tests/test_m4_loop.py -q",
+      "assert": {
+        "contains": "7 passed"
+      },
+      "weight": 4,
+      "hint": "NotImplementedError names the function still empty. 'stop:' names the stopping case that failed; 'limit:' means max_new_tokens is not honoured; 'passes:' lists the positions each call received (6, 7, 8, 9 expected for a 6-token prompt)."
+    },
+    {
+      "id": "loop-demo",
+      "describe": "The greedy loop on the tiny model stops on an end-of-sequence id after 6 tokens: 1 prefill pass and 5 decode steps",
+      "run": "uv run --project labs python labs/m4/loop_demo.py",
+      "assert": {
+        "matches": "stopped: +eos[\\s\\S]*6 tokens out = 1 prefill pass \\+ 5 decode steps"
+      },
+      "weight": 2,
+      "hint": "Run labs/m4/loop_demo.py. 'not written yet' names the empty function. A different count means the loop stops too early, too late, or leaves out the end-of-sequence id from the result."
+    },
+    {
+      "id": "pass-positions",
+      "describe": "Without a cache the four passes process 6, 7, 8 and 9 positions: 30 in all, of which 9 are new",
+      "run": "uv run --project labs python labs/m4/passes.py",
+      "assert": {
+        "matches": "6 \\+ 7 \\+ 8 \\+ 9 = 30[\\s\\S]*6 \\+ 1 \\+ 1 \\+ 1 = 9"
+      },
+      "weight": 2,
+      "hint": "Each call to the model must receive the prompt plus every token chosen so far. A list like 6, 1, 1, 1 means you passed only the newest token."
+    },
+    {
+      "id": "stop-on-both-ids",
+      "describe": "A loop that watches both end-of-sequence ids stops after 3 tokens; one that watches only the first runs to the limit of 8",
+      "run": "uv run --project labs python labs/m4/stop_demo.py",
+      "assert": {
+        "matches": "watching \\(8,\\) +stopped: length +8 tokens[\\s\\S]*watching \\(8, 9\\) +stopped: eos +3 tokens"
+      },
+      "weight": 2,
+      "hint": "The loop must test the chosen id against every id in eos_ids, with 'in', not '=='."
+    },
+    {
+      "id": "stream-tests",
+      "describe": "stream_text emits finished text only, and the streamed text equals the whole decoded text for a fixture with an accent, Chinese characters and an emoji",
+      "run": "uv run --project labs pytest labs/tests/test_m4_stream.py -q",
+      "assert": {
+        "contains": "4 passed"
+      },
+      "weight": 3,
+      "hint": "'differs from decoding all the ids at once' means the flush at the end is not emitted. 'half a character' means you emitted something other than what the buffer returned. 'empty piece' means emit was called with the empty string."
+    },
+    {
+      "id": "sampling-tests",
+      "describe": "top_p_keep keeps exactly the expected ids (including the token that crosses top-p); the same seed repeats, every sampled token is in the kept set, and a very small top-p gives the greedy result",
+      "run": "uv run --project labs pytest labs/tests/test_m4_sampling.py -q",
+      "assert": {
+        "contains": "4 passed"
+      },
+      "weight": 4,
+      "hint": "'kept set' names the top_p value that differs: count the tokens whose running total is below top_p, then add one. 'seed' means the sampler is not reaching the loop's choose argument."
+    },
+    {
+      "id": "seeded-runs",
+      "describe": "Two seeded top-p runs with the same seed give the same ids, and another seed gives different ids",
+      "run": "uv run --project labs python labs/m4/seeds.py",
+      "assert": {
+        "matches": "same seed, same ids: +True[\\s\\S]*other seed, other ids: True"
+      },
+      "weight": 2,
+      "hint": "Make a new sampler for each run with make_top_p_sampler; the seed is set when the sampler is made. The same machine and library versions are needed for a repeat."
+    },
+    {
+      "id": "real-model-run",
+      "describe": "The same loop streams a reply from the real model and the script reaches its last line",
+      "run": "uv run --project labs python labs/m4/real_run.py",
+      "assert": {
+        "matches": "tokens out, stopped by (eos|length): 1 prefill pass[\\s\\S]*REAL RUN DONE"
+      },
+      "weight": 3,
+      "hint": "The model loads in float32 and runs every step over the whole sequence, so it needs a few GiB of free memory and can take many minutes on a small machine. If it stops with 'not written yet', a loop function is still empty."
+    }
+  ]
+}

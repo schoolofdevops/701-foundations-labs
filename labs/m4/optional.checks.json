@@ -1,0 +1,36 @@
+{
+  "checks": [
+    {
+      "id": "stop-string-tests",
+      "describe": "Your hold_back in m4/optional.py cuts at a stop string, holds back the start of one, and never lets a stop string that arrives one letter at a time reach the user",
+      "run": "uv run --project labs pytest labs/tests/test_m4_optional.py -q -k stop",
+      "assert": { "contains": "4 passed" },
+      "weight": 2,
+      "hint": "NotImplementedError names the empty function. Try the longest ending of the text that is also the beginning of the stop string, from len(stop) - 1 down to 1 letter."
+    },
+    {
+      "id": "stop-string-demo",
+      "describe": "Shown at once, the stop string is already on the user's screen when it is found; with the hold-back the user sees only the text before it",
+      "run": "uv run --project labs python labs/m4/stop_string.py",
+      "assert": { "matches": "'ok STOP'[\\s\\S]*'ok '" },
+      "weight": 1,
+      "hint": "Run labs/m4/stop_string.py. The second line must show only 'ok ': the held-back letters are dropped when the stop string completes."
+    },
+    {
+      "id": "top-k-tests",
+      "describe": "Your top_k_keep returns the k largest ids, largest first, and all ids when k is larger than the vocabulary",
+      "run": "uv run --project labs pytest labs/tests/test_m4_optional.py -q -k top_k",
+      "assert": { "contains": "1 passed" },
+      "weight": 2,
+      "hint": "torch.topk(probs, k).indices.tolist(), with k capped at len(probs)."
+    },
+    {
+      "id": "seeded-runs-repeat",
+      "describe": "At both temperatures the same seed gives the same ids twice",
+      "run": "uv run --project labs python labs/m4/compare_runs.py",
+      "assert": { "matches": "temperature 0\\.5[\\s\\S]*seed 1 again gives the same ids: True[\\s\\S]*temperature 2\\.0[\\s\\S]*seed 1 again gives the same ids: True" },
+      "weight": 1,
+      "hint": "Needs top_k_keep finished. Each run must make its own generator from the seed."
+    }
+  ]
+}
