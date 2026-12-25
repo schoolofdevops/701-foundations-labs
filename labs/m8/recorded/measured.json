@@ -1,0 +1,31 @@
+{
+ "method": "macOS physical footprint (current) and its lifetime maximum (peak)",
+ "stages": {
+  "before loading": {
+   "current": 195135552,
+   "peak": 195135552,
+   "resident_set": 83099648
+  },
+  "after loading": {
+   "current": 2370608192,
+   "peak": 2371216384,
+   "resident_set": 51822592
+  },
+  "with the cache held": {
+   "current": 2386205888,
+   "peak": 2490686784,
+   "resident_set": 29114368
+  },
+  "after freeing the cache": {
+   "current": 2386205888,
+   "peak": 2490686784,
+   "resident_set": 208683008
+  }
+ },
+ "parameter_bytes": 1976131072,
+ "cache_bytes": 25165824,
+ "tokens_held": 1024,
+ "prompt_tokens": 1016,
+ "decode_steps": 8,
+ "recorded_note": "Instructor measurement: one run on an Apple silicon Mac with 8 GiB of memory that was swapping. Yours will differ."
+}

@@ -1,0 +1,14 @@
+{
+  "checks": [
+    {
+      "id": "seven-b-estimate",
+      "describe": "The labelled estimate for a 7B-class model on a 24 GiB card, from its configuration: 7,241,732,096 parameters, totals 18.73 and 22.73 GiB, and the largest sequence counts at 4,096 and 8,192 tokens",
+      "run": "cd labs && uv run python m8/seven_b.py",
+      "assert": {
+        "matches": "ESTIMATE from a configuration file: 7,241,732,096 parameters[\\s\\S]* 8 +13\\.49 +4\\.00 +0\\.24 +1\\.00 +18\\.73 +yes[\\s\\S]* 16 +13\\.49 +8\\.00 +0\\.24 +1\\.00 +22\\.73 +no[\\s\\S]*4,096 tokens that fit: 13[\\s\\S]*8,192 tokens that fit: 6[\\s\\S]*not measured"
+      },
+      "weight": 2,
+      "hint": "The inputs and the configuration file are fixed, so the output is the same on every machine. Needs the Mistral configuration of module 6 in your cache (python tools/fetch_configs.py) and all six of your functions."
+    }
+  ]
+}

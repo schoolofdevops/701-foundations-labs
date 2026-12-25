@@ -1,0 +1,9 @@
+{
+  "bytes_per_number": null,
+  "capacity_gib": null,
+  "tokens": 1024,
+  "sequences": 1,
+  "positions_kept": 1,
+  "headroom": null,
+  "overhead_mib": null
+}

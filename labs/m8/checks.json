@@ -1,0 +1,94 @@
+{
+  "checks": [
+    {
+      "id": "supplied-tests",
+      "describe": "The supplied parts work: the weight count of everything but the output matrix, the process-memory reader and the recorded measurement",
+      "run": "cd labs && uv run pytest tests/test_m8_supplied.py -q",
+      "assert": {
+        "contains": "4 passed"
+      },
+      "weight": 1,
+      "hint": "A failure here means a supplied file was edited or the terminal is not in the labs folder of your clone of the labs repository."
+    },
+    {
+      "id": "capacity-tests",
+      "describe": "Your six worksheet functions agree with hand-counted results on fixed configurations (exact integers, no tolerance needed)",
+      "run": "cd labs && uv run pytest tests/test_m8_capacity.py -q",
+      "assert": {
+        "contains": "7 passed"
+      },
+      "weight": 6,
+      "hint": "NotImplementedError names the function still empty. 'tied:', 'untied:', 'count:', 'kv:', 'logits:', 'estimate:', 'sequences:', 'fits:' and 'max:' name the failing check; the message never prints the expected number."
+    },
+    {
+      "id": "weights-form",
+      "describe": "The weight count is printed in its usual form, with the output matrix counted on its own and the double-count line",
+      "run": "cd labs && uv run python m8/weights.py",
+      "assert": {
+        "matches": "parameters, each counted once: +[\\d,]+[\\s\\S]*output matrix counted on its own: +[\\d,]+ +\\(tie_word_embeddings: (True|False)\\)[\\s\\S]*if the output matrix were counted a second time: [\\d,]+ parameters"
+      },
+      "weight": 1,
+      "hint": "Needs output_head_parameters and the small model's config.json in your cache (the readiness check puts it there)."
+    },
+    {
+      "id": "worksheet-form",
+      "describe": "The worksheet prints its five parts, a fit decision and a most-sequences line, and saves m8/estimate.json (the values depend on your inputs and are not checked)",
+      "run": "cd labs && uv run python m8/worksheet.py",
+      "assert": {
+        "matches": "weights +[\\d,.]+ MiB\\s+kv_cache +[\\d,.]+ MiB\\s+workspace +[\\d,.]+ MiB\\s+overhead +[\\d,.]+ MiB\\s+total +[\\d,.]+ MiB[\\s\\S]*fits: (yes|no)\\s+most sequences of [\\d,]+ tokens that fit: \\d+[\\s\\S]*saved m8/estimate.json"
+      },
+      "weight": 2,
+      "hint": "m8/worksheet.json needs bytes_per_number, capacity_gib, headroom and overhead_mib filled in (Part 3)."
+    },
+    {
+      "id": "memory-measured",
+      "describe": "REAL MODEL: the measurement script ran to its last line and printed current and peak memory at the four stages (the values differ on every machine and run). Loads the model: minutes on a machine short of memory",
+      "run": "cd labs && uv run python m8/measure_memory.py",
+      "assert": {
+        "matches": "before loading +current +[\\d,.]+ MiB +peak +[\\d,.]+ MiB[\\s\\S]*after loading +current +[\\d,.]+ MiB +peak +[\\d,.]+ MiB[\\s\\S]*with the cache held +current +[\\d,.]+ MiB +peak +[\\d,.]+ MiB[\\s\\S]*after freeing the cache +current +[\\d,.]+ MiB +peak +[\\d,.]+ MiB[\\s\\S]*MEMORY MEASURE DONE"
+      },
+      "weight": 3,
+      "hint": "The last line MEMORY MEASURE DONE is missing if the model did not load or the run was cut off. Look for an out-of-memory message above it; close heavy programs and run it again."
+    },
+    {
+      "id": "measurement-recorded",
+      "describe": "Current and peak memory were both recorded, for all four stages, in m8/measured.json (the values are not checked)",
+      "run": "cd labs && uv run python -c \"import json; m = json.load(open('m8/measured.json')); st = m['stages']; ok = all(st[k]['current'] > 0 and st[k]['peak'] > 0 for k in ('before loading', 'after loading', 'with the cache held', 'after freeing the cache')); print('both recorded' if ok else 'missing')\"",
+      "assert": {
+        "contains": "both recorded"
+      },
+      "weight": 1,
+      "hint": "m8/measured.json is written by m8/measure_memory.py (Part 4); it is missing if that script did not reach its last line."
+    },
+    {
+      "id": "compare-form",
+      "describe": "The estimate and your measurement sit side by side, with current and peak memory in separate rows (the values are not checked)",
+      "run": "cd labs && uv run python m8/compare.py",
+      "assert": {
+        "matches": "estimate MiB +measured MiB[\\s\\S]*current, cache held \\(total\\) +[\\d,.]+ +[\\d,.]+ +-?[\\d,.]+\\s+peak since start \\(worksheet: total\\) +[\\d,.]+ +[\\d,.]+ +-?[\\d,.]+"
+      },
+      "weight": 2,
+      "hint": "compare.py needs m8/estimate.json (worksheet.py, Part 3) and m8/measured.json (measure_memory.py, Part 4)."
+    },
+    {
+      "id": "recorded-compare-form",
+      "describe": "The same comparison against the recorded instructor measurement works without loading a model",
+      "run": "cd labs && uv run python m8/compare.py recorded",
+      "assert": {
+        "matches": "RECORDED instructor measurement[\\s\\S]*current, cache held \\(total\\) +[\\d,.]+ +[\\d,.]+ +-?[\\d,.]+\\s+peak since start"
+      },
+      "weight": 1,
+      "hint": "Needs m8/estimate.json from worksheet.py and the file m8/recorded/measured.json that comes with the labs."
+    },
+    {
+      "id": "notes-written",
+      "describe": "Your difference and explanation lines are in m8/notes.md (only the form is checked)",
+      "run": "cd labs && uv run pytest tests/test_m8_notes.py -q",
+      "assert": {
+        "contains": "1 passed"
+      },
+      "weight": 2,
+      "hint": "Open labs/m8/notes.md and write a sentence after 'difference:' and a longer one (at least 12 words) after 'explanation:'."
+    }
+  ]
+}
