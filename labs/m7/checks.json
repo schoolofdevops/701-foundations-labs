@@ -1,0 +1,114 @@
+{
+  "checks": [
+    {
+      "id": "supplied-tests",
+      "describe": "The timing helpers and the recorded case work",
+      "run": "cd labs && uv run pytest tests/test_m7_supplied.py -q",
+      "assert": {
+        "contains": "4 passed"
+      },
+      "weight": 1,
+      "hint": "A failure here means the supplied files were edited or the labs folder is not the one of your clone of the labs repository."
+    },
+    {
+      "id": "roofline-tests",
+      "describe": "Your five functions agree with a plain count of operations, with the size of real tensors, and with the rule for the ceiling and the limiting resource",
+      "run": "cd labs && uv run pytest tests/test_m7_roofline.py -q",
+      "assert": {
+        "contains": "5 passed"
+      },
+      "weight": 6,
+      "hint": "NotImplementedError names the function still empty. 'flops:', 'bytes:', 'intensity:', 'ceiling:' and 'limit:' name the failing check; the message never prints the expected number."
+    },
+    {
+      "id": "machine-measured",
+      "describe": "The machine script ran and printed the two limits in its usual form (the values differ on every machine and run)",
+      "run": "cd labs && uv run python m7/machine.py",
+      "assert": {
+        "matches": "memory bandwidth: +\\d+\\.\\d GB/s[\\s\\S]*compute rate: +\\d+\\.\\d GFLOP/s[\\s\\S]*saved m7/machine.json"
+      },
+      "weight": 1,
+      "hint": "The script writes m7/machine.json; run it from the labs folder."
+    },
+    {
+      "id": "machine-recorded",
+      "describe": "A measurement was recorded: m7/machine.json holds a positive bandwidth and compute rate and the fixed thread count",
+      "run": "cd labs && uv run python -c \"import json; m = json.load(open('m7/machine.json')); print('machine ok' if m['bandwidth_bytes_per_s'] > 0 and m['peak_flops'] > 0 and m['threads'] == 4 else 'machine bad')\"",
+      "assert": {
+        "contains": "machine ok"
+      },
+      "weight": 1,
+      "hint": "Look for labs/m7/machine.json; run m7/machine.py (Part 1) if it is missing."
+    },
+    {
+      "id": "count",
+      "describe": "Operations and bytes of the 4096 x 4096 float32 projection at batch 1 and 128",
+      "run": "cd labs && uv run python m7/count.py",
+      "assert": {
+        "matches": "1 +33,554,432 +67,141,632[\\s\\S]*128 +4,294,967,296 +71,303,168"
+      },
+      "weight": 3,
+      "hint": "Operations are 2 x batch x d_in x d_out. Bytes are (weights + inputs + outputs) x 4."
+    },
+    {
+      "id": "predict-form",
+      "describe": "The prediction table has both batch sizes with their intensity (0.50 and 60.24) and a named limiting resource",
+      "run": "cd labs && uv run python m7/predict.py",
+      "assert": {
+        "matches": "1 +0\\.50 +[\\d.]+ +(memory bandwidth|compute)\\s[\\s\\S]*128 +60\\.24 +[\\d.]+ +(memory bandwidth|compute)"
+      },
+      "weight": 2,
+      "hint": "Intensity is operations divided by bytes; limiting_resource returns the words 'memory bandwidth' or 'compute'."
+    },
+    {
+      "id": "sweep",
+      "describe": "The sweep from 1 to 1024 rows prints the intensity of each row count",
+      "run": "cd labs && uv run python m7/sweep.py",
+      "assert": {
+        "matches": "512 +204\\.80 +[\\d.]+ +(memory bandwidth|compute)\\s+1024 +341\\.33"
+      },
+      "weight": 1,
+      "hint": "The intensity column depends only on your two functions, not on your machine."
+    },
+    {
+      "id": "compare-form",
+      "describe": "Your prediction and your own measurement sit side by side in the usual form (the measured values differ on every machine and run)",
+      "run": "cd labs && uv run python m7/measure.py && uv run python m7/compare.py",
+      "assert": {
+        "matches": "predicted limit +ceiling +measured +measured / ceiling\\s+1 +(memory bandwidth|compute) +[\\d.]+ +[\\d.]+ +[\\d.]+\\s+128 +(memory bandwidth|compute) +[\\d.]+ +[\\d.]+ +[\\d.]+"
+      },
+      "weight": 2,
+      "hint": "compare.py needs m7/machine.json (Part 1) and m7/measured.json (written by m7/measure.py)."
+    },
+    {
+      "id": "recorded-case",
+      "describe": "The recorded case gives a ceiling of 15.4 GFLOP/s at 0.50 operations per byte, a recorded 68.8 GFLOP/s, and a ratio of 4.46",
+      "run": "cd labs && uv run python m7/recorded.py",
+      "assert": {
+        "matches": "ceiling 15\\.4 GFLOP/s at 0\\.50 operations per byte[\\s\\S]*recorded measurement: 68\\.8 GFLOP/s[\\s\\S]*measured / ceiling: 4\\.46"
+      },
+      "weight": 3,
+      "hint": "The recorded file is fixed, so every learner gets the same numbers. A different ceiling means operations or bytes are counted differently."
+    },
+    {
+      "id": "cache-test-form",
+      "describe": "The cache test lists the 1.0 MiB and 64.0 MiB weight sizes (the rates differ on every machine and run)",
+      "run": "cd labs && uv run python m7/cache_test.py",
+      "assert": {
+        "matches": "512 +1\\.0 +[\\d.]+ +[\\d.]+\\s+4096 +64\\.0 +[\\d.]+ +[\\d.]+"
+      },
+      "weight": 1,
+      "hint": "Weight sizes are 512 x 512 x 4 bytes and 4096 x 4096 x 4 bytes."
+    },
+    {
+      "id": "notes-written",
+      "describe": "Your two lines are in m7/notes.md",
+      "run": "cd labs && uv run pytest tests/test_m7_notes.py -q",
+      "assert": {
+        "contains": "1 passed"
+      },
+      "weight": 2,
+      "hint": "Open labs/m7/notes.md and write a sentence after 'mine:' and after 'cause:'."
+    }
+  ]
+}

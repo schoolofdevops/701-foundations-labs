@@ -1,0 +1,34 @@
+{
+  "checks": [
+    {
+      "id": "floor-test",
+      "describe": "memory_time_floor is bytes divided by bandwidth",
+      "run": "cd labs && uv run pytest tests/test_m7_optional.py -q",
+      "assert": {
+        "contains": "1 passed"
+      },
+      "weight": 1,
+      "hint": "One division: bytes over bytes per second gives seconds."
+    },
+    {
+      "id": "loop-form",
+      "describe": "The decode-step script prints the weight size (204 MiB for the small random model), the memory floor and both batch sizes (the times differ on every machine and run)",
+      "run": "cd labs && uv run python m7/loop_time.py",
+      "assert": {
+        "matches": "weights: 204 MiB; memory floor for one step at [\\d.]+ GB/s: [\\d.]+ ms[\\s\\S]*batch +1: +[\\d.]+ ms per step[\\s\\S]*batch +32: +[\\d.]+ ms per step[\\s\\S]*step time at batch 32 / step time at batch 1: [\\d.]+"
+      },
+      "weight": 1,
+      "hint": "Needs m7/machine.json and your memory_time_floor. A different weight size means another model configuration was built."
+    },
+    {
+      "id": "gpu-estimate",
+      "describe": "The labelled estimate from the published figures: intensity 1.00 and 120.47, ceilings 2.04 and 245.64 TFLOP/s",
+      "run": "cd labs && uv run python m7/gpu_estimate.py",
+      "assert": {
+        "matches": "ESTIMATE[\\s\\S]*1 +1\\.00 +2\\.04 +memory bandwidth[\\s\\S]*128 +120\\.47 +245\\.64 +memory bandwidth"
+      },
+      "weight": 1,
+      "hint": "The inputs are fixed, so the output is the same on every machine."
+    }
+  ]
+}

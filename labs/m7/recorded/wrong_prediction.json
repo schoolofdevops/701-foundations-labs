@@ -1,0 +1,15 @@
+{
+ "recorded_on": "an Apple silicon laptop with 4 threads, 2026-12-25, with m7/machine.py's method and a 512 x 512 projection timed the way m7/measure.py times it",
+ "claim": "At batch 1 the projection does 0.5 operations per byte, far below the point where the two limits meet, so memory bandwidth limits it and its rate cannot go above the ceiling.",
+ "machine": {
+  "bandwidth_bytes_per_s": 30938814345.441185,
+  "peak_flops": 284018377237.95386
+ },
+ "projection": {
+  "batch": 1,
+  "d_in": 512,
+  "d_out": 512,
+  "bytes_per_number": 4
+ },
+ "measured_flops_per_s": 68759345741.40425
+}
