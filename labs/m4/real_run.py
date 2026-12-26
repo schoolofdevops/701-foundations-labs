@@ -53,10 +53,12 @@ if "--compare" not in sys.argv:
     print("REAL RUN DONE", flush=True)
     raise SystemExit(0)
 
-# The library's own generate keeps a cache. It should choose the same tokens.
+# The library's own generate keeps a cache. It should choose the same tokens, once the extras
+# this model's saved settings switch on are switched off: sampling, and a repetition penalty of 1.1
+# that lowers the score of tokens already used. Your loop is plain greedy, so the comparison is too.
 with torch.inference_mode():
     out = model.generate(torch.tensor([prompt_ids]), max_new_tokens=NEW_TOKENS, do_sample=False,
-                         temperature=None, top_p=None, top_k=None)
+                         temperature=None, top_p=None, top_k=None, repetition_penalty=1.0)
 library = out[0, len(prompt_ids):].tolist()
 print(f"\nsame ids as the library's generate: {library == result.ids}", flush=True)
 if library != result.ids:
